@@ -6,7 +6,8 @@ namespace Sinkii09.UIFramework
         None = 0,
         /// <summary>Taps on the target.</summary>
         Tap = 1,
-        /// <summary>Drags along <c>HandPath</c>; a swipe is a drag with one offset point.</summary>
+        /// <summary>Drags from the step target along <c>HandPath</c>; a swipe is a drag with one offset point.
+        /// An empty path taps instead.</summary>
         Drag = 2,
     }
 }
