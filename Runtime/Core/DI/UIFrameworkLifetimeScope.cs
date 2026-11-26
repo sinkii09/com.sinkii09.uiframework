@@ -116,8 +116,7 @@ namespace Sinkii09.UIFramework
             if (rootSetup != null)
                 builder.RegisterBuildCallback(resolver => resolver.Inject(rootSetup));
 
-            builder.Register<IBackButtonSource, NewInputSystemBackButtonSource>(Lifetime.Singleton);
-            builder.RegisterEntryPoint<BackButtonRouter>();
+            RegisterBackButton(builder);
 
             // Resident full-screen overlay (optional per-game). Present anywhere in the scene -> real
             // TransitionOverlayView; absent -> NullTransitionOverlay so GameLifecycleManager
