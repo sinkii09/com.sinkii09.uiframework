@@ -2,7 +2,7 @@
 
 ## [Unreleased]
 
-## [3.13.0] - not tagged yet
+## [3.13.0] - 2026-11-26
 
 First-time tutorials and on-request hints. Opt in by assigning `UIFrameworkConfig.Tutorial`; without it
 `NullTutorialService` is registered and nothing is built.
