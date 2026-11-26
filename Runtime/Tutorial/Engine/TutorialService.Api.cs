@@ -89,8 +89,8 @@ namespace Sinkii09.UIFramework
                 return false;
             }
 
-            _book.IncrementHint(lessonId);
-            _book.Commit();
+            // Charged when the rung shows (TutorialFinalizer.OnHintShown), not here. Only one hint runs at a time, so
+            // the count cannot move between this rung choice and that charge.
             // Begin before the callback: a RequestHint from inside OnHintShown then finds the runner busy.
             _runner.Begin(TutorialSession.ForHint(lessonId, step, _finalizer.Generation));
             _analytics.OnHintShown(lessonId, rung);

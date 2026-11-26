@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 namespace Sinkii09.UIFramework
 {
@@ -37,6 +38,9 @@ namespace Sinkii09.UIFramework
         private bool _stepShownReported;
         private bool _stepWasShown;
         private bool _lostByNavigation;
+        private bool _lostTarget;
+        // Tutorial id → the step index already sent back to the queue once for a lost target; in memory, per run.
+        private readonly Dictionary<string, int> _targetRequeuedAt = new();
         private bool _probeErrorReported;
         private bool _skipVisible;
         private bool _blocking;
@@ -139,9 +143,13 @@ namespace Sinkii09.UIFramework
                 return;
             }
 
+            InterruptAt(_session.Definition.SafeStepAtOrBefore(_index));
+        }
+
+        private void InterruptAt(int resumeIndex)
+        {
             var session = _session;
             var step = CurrentStep;
-            int resumeIndex = session.Definition.SafeStepAtOrBefore(_index);
             ResetToIdle();
             _analytics.OnTutorialInterrupted(session.Id, step?.Id);
             _host.OnSessionInterrupted(session, resumeIndex);
@@ -150,6 +158,7 @@ namespace Sinkii09.UIFramework
         // Progress reset: drop the run without reporting or saving anything.
         public void Abort()
         {
+            _targetRequeuedAt.Clear();
             if (_state != TutorialRunnerState.Idle) ResetToIdle();
         }
 
@@ -157,6 +166,7 @@ namespace Sinkii09.UIFramework
         {
             var session = _session;
             var last = CurrentStep;
+            if (!session.IsHint) _targetRequeuedAt.Remove(session.Id);
             // Idle and hidden first, so a throwing host or store can never leave the overlay up.
             ResetToIdle();
             _host.OnSessionEnded(session, last, reason);

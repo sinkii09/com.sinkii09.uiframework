@@ -40,8 +40,9 @@ namespace Sinkii09.UIFramework
         // A fresh run is always ready. A resume waits until the player is back where it can go on: the first step
         // with a target at or after the safe step it restarts from (steps before it show anywhere) has a valid
         // target, fallback included. That is exactly the step the runner will need first, so "Welcome (no target)
-        // → tap Shop" neither restarts inside another screen nor uses up the Shop step. The step that was running
-        // is deliberately not consulted: the runner restarts at the safe step, not there.
+        // → tap Shop" neither restarts inside another screen nor uses up the Shop step. A navigation resume starts at
+        // the safe step, so the step that was running is not consulted; a resume after a target lost in place starts
+        // at that step itself, so it is the first one checked. Only the target is checked, not the game state.
         // A resume with no targeted step left is ready. A queued resume holds nothing on screen; it waits for its
         // place the way a fresh run waits for its trigger.
         private bool IsReadyToStart(TutorialQueueEntry entry)

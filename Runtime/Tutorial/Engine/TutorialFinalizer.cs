@@ -62,6 +62,14 @@ namespace Sinkii09.UIFramework
             }
         }
 
+        public void OnHintShown(TutorialSession session)
+        {
+            if (IsStale(session)) return;
+            // A hint session's Id is its lesson id.
+            _book.IncrementHint(session.Id);
+            _book.Commit();
+        }
+
         public void OnSessionInterrupted(TutorialSession session, int resumeIndex)
         {
             NextStartAt = _clock.Now + _timings.StartGapSeconds;

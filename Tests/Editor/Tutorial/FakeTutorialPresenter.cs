@@ -12,6 +12,8 @@ namespace Sinkii09.UIFramework.Tests.Editor
         public bool ThrowOnShow;
         public TutorialPresentation Last;
         public readonly List<string> ShownSteps = new();
+        // Game code reached from inside Show (re-entrancy tests).
+        public Action OnShow;
 
         public void Show(in TutorialPresentation presentation)
         {
@@ -20,6 +22,7 @@ namespace Sinkii09.UIFramework.Tests.Editor
             IsVisible = true;
             Last = presentation;
             ShownSteps.Add(presentation.Step.Id);
+            OnShow?.Invoke();
         }
 
         public void Hide()

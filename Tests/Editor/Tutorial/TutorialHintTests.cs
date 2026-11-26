@@ -37,6 +37,54 @@ namespace Sinkii09.UIFramework.Tests.Editor
             ShowAndEndHint("r2");
         }
 
+        // QA W4: a rung that never reaches the screen must not use up the lesson.
+        [Test]
+        public void RungThatNeverShows_IsNotCharged()
+        {
+            _h.AddHint("level-1", 1, TutorialSteps.Tap("r0", "piece"), TutorialSteps.Tap("r1"));
+            _h.Build();
+
+            Assert.IsTrue(_h.Service.RequestHint("level-1"));
+            _h.Run(_h.Timings.WatchdogSeconds + 1);
+            Assert.IsTrue(_h.Runner.IsIdle, "the rung's target never appeared");
+
+            _h.Probe.Valid("piece");
+            ShowAndEndHint("r0");
+            Assert.IsFalse(_h.Service.RequestHint("level-1"), "the shown rung is what spends MaxShows");
+        }
+
+        [Test]
+        public void RungReshownAfterNavigation_IsChargedOnce()
+        {
+            ThreeRungs();
+            _h.Build();
+            Assert.IsTrue(_h.Service.RequestHint("level-1"));
+            _h.RunUntilShowing("r0");
+
+            _h.Navigation.IsTransitioning = true;
+            _h.Step();
+            _h.Navigation.IsTransitioning = false;
+            _h.RunUntilShowing("r0");
+            _h.TapTarget(onTarget: false);
+
+            ShowAndEndHint("r1");
+        }
+
+        [Test]
+        public void ResetFromTheRungsShow_LeavesTheLessonUncharged()
+        {
+            ThreeRungs();
+            _h.Build();
+            _h.Presenter.OnShow = () => _h.Service.ResetProgress();
+
+            Assert.IsTrue(_h.Service.RequestHint("level-1"));
+            _h.Run(1);
+            _h.Presenter.OnShow = null;
+            _h.Run(_h.Timings.StartGapSeconds + 1);
+
+            ShowAndEndHint("r0");
+        }
+
         [Test]
         public void MaxShows_CapsPresses()
         {

@@ -77,5 +77,37 @@ namespace Sinkii09.UIFramework.Tests.Editor
             Assert.AreEqual(1, report.Errors.Count, report.ToString());
             StringAssert.Contains("Empty rung", report.Errors[0].Message);
         }
+
+        // QA W3: a blocking dim lets only taps on the target through, so these steps can only be left by skip.
+        [Test]
+        public void Validate_BlockingDragStep_Warns()
+        {
+            var step = TutorialSteps.Tap("s0", "piece", safe: true, blocking: true);
+            step.Hand = TutorialHandMode.Drag;
+            step.HandPath.Add(new TutorialHandPoint { TargetId = "slot" });
+            _h.AddTutorial("t", "go", step);
+
+            var report = Validate();
+
+            Assert.AreEqual(0, report.Errors.Count, report.ToString());
+            Assert.AreEqual(1, report.Warnings.Count, report.ToString());
+            StringAssert.Contains("IDropHandler", report.Warnings[0].Message);
+        }
+
+        [TestCase(TutorialCompleteOn.Signal)]
+        [TestCase(TutorialCompleteOn.Predicate)]
+        public void Validate_BlockingStepCompletedOffTarget_Warns(TutorialCompleteOn completeOn)
+        {
+            var step = TutorialSteps.Tap("s0", "shop", safe: true, blocking: true);
+            step.CompleteOn = completeOn;
+            step.CompleteId = "bought";
+            _h.AddTutorial("t", "go", step);
+
+            var report = Validate();
+
+            Assert.AreEqual(0, report.Errors.Count, report.ToString());
+            Assert.AreEqual(1, report.Warnings.Count, report.ToString());
+            StringAssert.Contains("must follow from that tap", report.Warnings[0].Message);
+        }
     }
 }

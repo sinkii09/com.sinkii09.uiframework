@@ -27,6 +27,7 @@ namespace Sinkii09.UIFramework
             _stepShownReported = false;
             _stepWasShown = false;
             _lostByNavigation = false;
+            _lostTarget = false;
             _probeErrorReported = false;
             _shownScreen = null;
             _shownTarget = null;
@@ -108,14 +109,22 @@ namespace Sinkii09.UIFramework
             SetState(TutorialRunnerState.Showing, now);
             _stepWasShown = true;
             _lostByNavigation = false;
+            _lostTarget = false;
             _shownScreen = _navigation.CurrentScreen;
             _shownTarget = target;
             _shownKey = key;
             ShowGuarded(new TutorialPresentation(_session.Id, step, target, key, text, _blocking, _session.IsHint));
             SetSkip(_blocking);
 
-            if (_stepShownReported || _session.IsHint) return;
+            if (_stepShownReported) return;
             _stepShownReported = true;
+            // A hint is charged when a rung really shows, not when it is requested: a rung that never finds its
+            // target, or is cut short by a transition, must not use up MaxShows.
+            if (_session.IsHint)
+            {
+                _host.OnHintShown(_session);
+                return;
+            }
             _analytics.OnStepShown(_session.Id, step.Id);
             if (step.IsSafeResume) _host.OnSafeStepReached(_session, step);
         }
@@ -132,8 +141,11 @@ namespace Sinkii09.UIFramework
                 return;
             }
 
+            // Lost in place (scrolled away, dragged, covered): not the same as a target that never appeared, so
+            // the step is not used up (TickWaitingForTarget).
             if (_shownTarget != null && !ProbeGuarded(_shownTarget, _shownKey))
             {
+                _lostTarget = true;
                 HideStep();
                 SetState(TutorialRunnerState.WaitingForTarget, now);
                 return;

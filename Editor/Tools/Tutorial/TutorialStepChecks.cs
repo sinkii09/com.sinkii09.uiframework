@@ -18,6 +18,15 @@ namespace Sinkii09.UIFramework.Editor
             if (step.Blocking && !step.Dim) report.Error(where, "Blocking needs Dim: only the hole is clickable.");
             if (step.Blocking && !step.HasTarget) report.Error(where, "Blocking needs a TargetId.");
 
+            // A blocking step passes only taps on its target through the dim: an action that needs more than that
+            // can only be left by skip or Back.
+            if (step.Blocking && step.Hand == TutorialHandMode.Drag)
+                report.Warning(where, "Blocking with a Drag hand: a drop outside the hole hits the dim, so an " +
+                                      "IDropHandler there never fires. Use a non-blocking step for drags.");
+            if (step.Blocking && step.CompleteOn is TutorialCompleteOn.Signal or TutorialCompleteOn.Predicate)
+                report.Warning(where, "Blocking lets only taps on the target through: the " +
+                                      $"{step.CompleteOn.ToString().ToLowerInvariant()} must follow from that tap.");
+
             switch (step.CompleteOn)
             {
                 case TutorialCompleteOn.Signal when string.IsNullOrEmpty(step.CompleteId):
