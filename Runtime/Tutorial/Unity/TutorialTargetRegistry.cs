@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Sinkii09.UIFramework
@@ -14,6 +15,9 @@ namespace Sinkii09.UIFramework
             set => _reachability.IgnoreRoot = value;
         }
 
+        // Debug window: ids listed here resolve as missing, to try fallbacks and timeouts without editing a scene.
+        internal readonly HashSet<string> SimulatedMissing = new();
+
         public bool IsValid(string targetId, string dataKey) => TryResolve(targetId, dataKey, out _, out _);
 
         // The first anchor in enable order with this id (and key, when given) that a tap can reach right now.
@@ -22,6 +26,7 @@ namespace Sinkii09.UIFramework
             anchor = null;
             screenRect = default;
             if (string.IsNullOrEmpty(targetId)) return false;
+            if (SimulatedMissing.Count > 0 && SimulatedMissing.Contains(targetId)) return false;
 
             bool anyKey = string.IsNullOrEmpty(dataKey);
             for (int i = 0; i < TutorialAnchorSet.Count; i++)
@@ -44,6 +49,7 @@ namespace Sinkii09.UIFramework
         {
             screenRect = default;
             if (string.IsNullOrEmpty(targetId)) return false;
+            if (SimulatedMissing.Count > 0 && SimulatedMissing.Contains(targetId)) return false;
             for (int i = 0; i < TutorialAnchorSet.Count; i++)
             {
                 var candidate = TutorialAnchorSet.Get(i);

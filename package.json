@@ -28,6 +28,11 @@
             "displayName": "Audio UI Starter",
             "description": "A resident UI bank, theme and AudioConfig: button, toggle and popup sounds with no per-button code.",
             "path": "Samples~/AudioUiStarter"
+        },
+        {
+            "displayName": "Tutorial Starter",
+            "description": "A first-time tutorial (centred message, blocking tap with a hole, drag hand) and an on-request hint, with a TutorialConfig and a scene driver.",
+            "path": "Samples~/TutorialStarter"
         }
     ]
 }

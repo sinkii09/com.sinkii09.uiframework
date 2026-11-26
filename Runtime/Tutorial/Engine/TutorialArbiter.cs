@@ -25,6 +25,16 @@ namespace Sinkii09.UIFramework
             return true;
         }
 
+        // Debug only (force start): a queued entry would otherwise keep its old start index.
+        public bool Remove(string tutorialId)
+        {
+            int index = IndexOf(tutorialId);
+            if (index < 0) return false;
+            _queue.RemoveAt(index);
+            _version++;
+            return true;
+        }
+
         public bool TryTakeNext(string context, Func<TutorialQueueEntry, bool> isReady, out TutorialQueueEntry entry)
         {
             int best = -1;

@@ -35,6 +35,17 @@ namespace Sinkii09.UIFramework.Tests
         }
 
         [UnityTest]
+        public IEnumerator Anchor_SimulatedMissing_InvalidUntilRemoved()
+        {
+            AddCentred("play");
+            yield return null;
+            _rig.Registry.SimulatedMissing.Add("play");
+            Assert.That(Valid("play"), Is.False);
+            _rig.Registry.SimulatedMissing.Remove("play");
+            Assert.That(Valid("play"), Is.True);
+        }
+
+        [UnityTest]
         public IEnumerator Anchor_Inactive_Invalid()
         {
             var button = AddCentred("play");

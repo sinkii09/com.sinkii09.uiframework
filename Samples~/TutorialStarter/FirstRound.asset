@@ -1,0 +1,82 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cb4fab8ffb80a8e4cb3dcaba4130ac4f, type: 3}
+  m_Name: FirstRound
+  m_EditorClassIdentifier: Sinkii09.UIFramework::Sinkii09.UIFramework.TutorialDefinition
+  Id: sample.first-round
+  Version: 1
+  Priority: 0
+  TriggerSignal: sample.boot
+  Prerequisites: []
+  AllowedContexts: []
+  EligibilityPredicate: 
+  CommitPolicy: 0
+  Steps:
+  - Id: welcome
+    TargetId: 
+    DataKey: 
+    FallbackTargetId: 
+    TargetTimeoutSeconds: 3
+    OnTargetMissing: 0
+    Dim: 1
+    Bubble:
+      Text: Welcome! Let's play your first round.
+      Placement: 0
+    Hand: 0
+    HandPath: []
+    Pulse: 0
+    Blocking: 0
+    IsSafeResume: 1
+    CompleteOn: 0
+    CompleteId: 
+    Seconds: 0
+    EarlyAction: 0
+  - Id: play
+    TargetId: sample.play
+    DataKey: 
+    FallbackTargetId: 
+    TargetTimeoutSeconds: 3
+    OnTargetMissing: 0
+    Dim: 1
+    Bubble:
+      Text: Tap Play to start.
+      Placement: 0
+    Hand: 1
+    HandPath: []
+    Pulse: 1
+    Blocking: 1
+    IsSafeResume: 1
+    CompleteOn: 0
+    CompleteId: 
+    Seconds: 0
+    EarlyAction: 0
+  - Id: drag
+    TargetId: sample.piece
+    DataKey: 
+    FallbackTargetId: 
+    TargetTimeoutSeconds: 3
+    OnTargetMissing: 0
+    Dim: 0
+    Bubble:
+      Text: Drag the piece into the slot.
+      Placement: 0
+    Hand: 2
+    HandPath:
+    - TargetId: sample.slot
+      Offset: {x: 0, y: 0}
+    Pulse: 0
+    Blocking: 0
+    IsSafeResume: 0
+    CompleteOn: 1
+    CompleteId: sample.piece-placed
+    Seconds: 0
+    EarlyAction: 0

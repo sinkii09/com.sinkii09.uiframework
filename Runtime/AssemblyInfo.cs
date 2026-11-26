@@ -10,3 +10,7 @@ using System.Runtime.CompilerServices;
 // assembly needs the same access. They stay internal because they are implementation detail, not
 // part of the control's public surface.
 [assembly: InternalsVisibleTo("Sinkii09.UIFramework.Tests.Editor")]
+
+// The tutorial debug window drives the engine's debug entry points (force start, simulated missing targets),
+// which are not part of the game-facing ITutorialService.
+[assembly: InternalsVisibleTo("Sinkii09.UIFramework.Editor.Tools")]
