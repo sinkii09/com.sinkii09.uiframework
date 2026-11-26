@@ -18,6 +18,13 @@ namespace Sinkii09.UIFramework
             }
         }
 
+        // Presentation only, so the engine holds nothing: TutorialModule owns and persists the real setting.
+        public bool ReducedMotion
+        {
+            get => false;
+            set { }
+        }
+
         public void SetContext(string context)
         {
             Initialize();

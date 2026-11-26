@@ -5,7 +5,9 @@ namespace Sinkii09.UIFramework
     /// <summary>The service when no TutorialConfig is assigned: shows nothing, completes nothing.</summary>
     public sealed class NullTutorialService : ITutorialService
     {
-        public bool Enabled { get; set; }
+        // True like the real service, so a settings screen reads the same default either way.
+        public bool Enabled { get; set; } = true;
+        public bool ReducedMotion { get; set; }
         public string Context { get; private set; }
         public string ActiveTutorialId => null;
         public bool IsShowingHint => false;

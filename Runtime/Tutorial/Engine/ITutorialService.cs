@@ -21,6 +21,9 @@ namespace Sinkii09.UIFramework
 
         bool IsShowingHint { get; }
 
+        /// <summary>Static ghost hand, no hole animation, steady ring. Saved per device by the built-in service.</summary>
+        bool ReducedMotion { get; set; }
+
         /// <summary>Names where the player is (e.g. "map", "level"). A tutorial whose AllowedContexts exclude it is interrupted.</summary>
         void SetContext(string context);
 

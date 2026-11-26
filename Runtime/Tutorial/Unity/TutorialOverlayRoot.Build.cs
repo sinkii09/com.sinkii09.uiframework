@@ -42,6 +42,14 @@ namespace Sinkii09.UIFramework
             return overlay;
         }
 
+        private TMP_Text _skipLabel;
+
+        // The module passes the label through the game's text resolver each time the button appears.
+        internal void SetSkipText(string text)
+        {
+            if (_skipLabel != null && text != null) _skipLabel.text = text;
+        }
+
         // Same lifetime as UIRoot. The DontDestroyOnLoad scene refuses MoveGameObjectToScene.
         private static void KeepWithUiRoot(GameObject overlay, GameObject uiRoot)
         {
@@ -148,6 +156,7 @@ namespace Sinkii09.UIFramework
             var text = label.gameObject.AddComponent<TextMeshProUGUI>();
             if (_style.Font != null) text.font = _style.Font;
             text.text = _style.SkipText;
+            _skipLabel = text;
             text.fontSize = _style.FontSize * 0.8f;
             text.color = _style.TextColor;
             text.alignment = TextAlignmentOptions.Center;

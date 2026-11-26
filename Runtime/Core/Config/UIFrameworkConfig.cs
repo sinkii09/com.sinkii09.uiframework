@@ -120,5 +120,11 @@ namespace Sinkii09.UIFramework
         [Tooltip("Optional. Assign to enable the built-in AudioService; leave empty and IAudioService " +
                  "resolves to NullAudioService, which plays nothing.")]
         public AudioConfig Audio;
+
+        // --- Tutorial ---------------------------------------------------------------------
+
+        [Tooltip("Optional. Assign (with a Catalog) to enable first-time tutorials and hints; leave empty and " +
+                 "ITutorialService resolves to NullTutorialService, which shows nothing.")]
+        public TutorialConfig Tutorial;
     }
 }

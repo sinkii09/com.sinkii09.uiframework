@@ -214,6 +214,7 @@ namespace Sinkii09.UIFramework
 
             RegisterPersistence(builder, config);
             RegisterAudio(builder, config);
+            RegisterTutorial(builder, config);
         }
 
         // Override in your game's LifetimeScope to substitute a custom BootState subclass.
