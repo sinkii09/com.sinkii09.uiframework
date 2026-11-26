@@ -2,6 +2,57 @@
 
 ## [Unreleased]
 
+## [3.13.0] - not tagged yet
+
+First-time tutorials and on-request hints. Opt in by assigning `UIFrameworkConfig.Tutorial`; without it
+`NullTutorialService` is registered and nothing is built.
+
+### Added
+- **`ITutorialService`**: one tutorial at a time from a priority queue, started by `Signal(id, key?)`, limited by
+  `SetContext(...)` and by predicates the game registers by id (`RegisterPredicate`). `RequestHint(lessonId)` shows
+  the next rung of a hint, up to its `MaxShows` (counted when a rung appears, not when it is requested). Also `IsCompleted`, `SkipActive`, `ResetProgress`, `Enabled`,
+  `ReducedMotion`.
+- **The player always has a way out.** A step whose target never shows up (or sits under a disabled layer raycaster,
+  or is not interactable) tries its fallback target and then skips or ends. A watchdog shows the skip button after
+  `WatchdogSeconds`, and a blocking step always shows it. A context or screen change sends the run back to its safe
+  step. A target lost while its step is on screen (scrolled away, dragged) does not use the step up: it waits up to
+  `WatchdogSeconds` and then goes back to the queue at that step, once per run. Every game callback (predicate,
+  analytics, text resolver, store) is guarded, so a throw ends the step instead
+  of stranding the overlay. Timeouts use unscaled time, so `timeScale = 0` does not freeze them.
+- **Data in ScriptableObjects** (`TutorialCatalog`, `TutorialDefinition`, `HintDefinition`): plain serializable
+  steps, IL2CPP-safe. Each step can combine a dim, a coach-mark bubble, a ghost hand (tap or drag path) and a pulse,
+  and is completed by a signal, a predicate, a tap or a timer.
+- **Overlay**: its own root canvas (sorting order 285: above toasts, below the curtain and debug), a rounded-hole
+  cutout shader (`TutorialCutout.mat`, referenced from `TutorialConfig`) and a hole that passes clicks only inside the
+  target while a step blocks. UI `RectTransform` and world `Renderer`/`Collider2D` targets are tagged with
+  `TutorialAnchor`.
+- **Progress per device** (PlayerPrefs; `ITutorialProgressStore` to replace it): completed ids, the active run's
+  safe step, hint counts. `CommitPolicy` OnEnd (default) or OnStart. Progress is saved at each safe step and on app
+  pause or page hide. A changed definition `Version` restarts that tutorial from its first step.
+- **Framework hooks**: during a blocking step Back skips the tutorial and toasts wait (`INotificationSuspender`).
+  Seams for analytics (`ITutorialAnalytics`, `LogTutorialAnalytics`) and localization (`ITutorialTextResolver`).
+- **Editor tools**: `TutorialCatalogValidator.Validate` / `ValidateConfig` for a game's EditMode test (it also warns
+  about blocking steps that need more than a tap on the target: a drag, a signal, a predicate), and
+  `Tools > UIFramework > Tutorial` (Validate Selected Catalog, Debug Window: force start at a step, skip, reset
+  progress, simulate a missing target, reduced motion).
+- The **Tutorial Starter** sample.
+
+### Fixed
+- **`BackButtonRouter` could not be injected.** `RegisterEntryPoint` mapped only its `IInitializable`/`IDisposable`
+  interfaces, so `[Inject] BackButtonRouter` failed to resolve. It is now also registered `AsSelf()`.
+  `IBackButtonRouter` is still not implemented or registered.
+
+### Known limitations
+- No hand art ships with the package. Without `TutorialConfig.Style.HandSprite`, a step with a hand shows only the
+  pulse ring.
+- The module needs a UIRoot canvas in Screen Space Overlay, which is what the installer builds. Otherwise it logs
+  one error and stays off.
+- Not yet checked on a device: the Android hardware back button, and whether WebGL progress survives a tab closed
+  right after a step. Tests cover the back routing. The store calls `PlayerPrefs.Save()` after every write, which on
+  WebGL flushes to IndexedDB.
+- A run resumed after a lost target checks only that its target is back, not the rest of the game state.
+- A queued run whose target never comes back stays queued and probes for it each frame.
+
 ## [3.12.0] - 2026-10-31
 
 UI audio. Opt in by assigning `UIFrameworkConfig.Audio`; without it `NullAudioService` is registered and
