@@ -78,6 +78,11 @@ namespace Sinkii09.UIFramework.Tests.Editor
         public void FormatTimeLong_InRange_MatchesFormatTimeBelowAnHourAndHoursMinutesSecondsAbove() =>
             Property.ForAll(Gen.Float(0f, MaxSeconds), AssertTimeLong);
 
+        // A uniform draw over [0, 359999] lands under one hour only ~1% of the time; this covers that branch densely.
+        [Test, Invariant("UIF-UTILITIES-02")]
+        public void FormatTimeLong_BelowAnHour_MatchesFormatTime() =>
+            Property.ForAll(Gen.Float(0f, 3600f), AssertTimeLong);
+
         // Fixed cases: one float step below an hour or minute boundary, where float division can round up.
         [Test, Invariant("UIF-UTILITIES-02")]
         public void FormatTimeLong_OneStepBelowBoundary_SumsToWholeSeconds(
