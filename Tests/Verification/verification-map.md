@@ -46,3 +46,6 @@ folder gains a file without a new `covered`/`none` row. Baseline of the old debt
 | UIF-TUTORIAL-ENGINE-00 | Tutorial/Engine | Invariants not listed yet (framework verification project) | example | pending |
 | UIF-TUTORIAL-UNITY-00 | Tutorial/Unity | Invariants not listed yet (framework verification project) | example | pending |
 | UIF-UTILITIES-00 | Utilities | Invariants not listed yet (framework verification project) | example | pending |
+| UIF-UTILITIES-01 | Utilities | FormatTime(t) for t in [0, 359999] prints m:ss with two-digit seconds 00-59 and m*60+ss == floor(t); negative t prints 0:00 | property | covered |
+| UIF-UTILITIES-02 | Utilities | FormatTimeLong(t) for t in [0, 359999] equals FormatTime(t) below one hour, else h:mm:ss with two-digit minutes and seconds and h*3600+mm*60+ss == floor(t) | property | covered |
+| UIF-UTILITIES-03 | Utilities | FormatBadgeCount(count, cap) for cap in [1, 999] and count in [0, 2000] prints count when count <= cap, else {cap}+; default cap is 99 | property | covered |
