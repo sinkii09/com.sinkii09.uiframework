@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Tests
+- `UIFormatUtilsTimeAndBadgeTests` locks down `FormatTime`, `FormatTimeLong` and `FormatBadgeCount` (`UIF-UTILITIES-01`..`03`).
+
 ## [3.14.0] - 2026-11-28
 
 Verification pipeline: property-based and sequence tests, and a verification map that keeps every Runtime folder's
