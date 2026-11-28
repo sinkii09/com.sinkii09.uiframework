@@ -2,6 +2,23 @@
 
 ## [Unreleased]
 
+## [3.14.0] - 2026-11-28
+
+Verification pipeline: property-based and sequence tests, and a verification map that keeps every Runtime folder's
+invariants listed and tested.
+
+### Added
+- **`Sinkii09.UIFramework.Testing`** (new asmdef, Editor-only so it never ships in players and still resolves when the package is not in `testables`; no dependencies):
+  `Gen` (int, float, bool, elements, lists, choose, zip, map, all shrinkable), `Property.ForAll` (generated cases,
+  shrink to the minimal failing case, stable per-test seed, `UIF_PBT_SEED` to reproduce, `UIF_PBT_EXPLORE=1` to hunt),
+  `StatefulProperty.Check` + `StatefulCommand` (random command sequences against a model, shrunk to the fewest steps,
+  failure shows the steps that ran), `[Invariant("<ID>")]`, `VerificationMap` parser, `InvariantIndex`.
+- **`Tests/Verification/verification-map.md`** + `VerificationMapArchitectureTests`: every Runtime folder with code has
+  rows; covered rows have `[Invariant]` tests and marked tests have rows; pending debt comes only from
+  `verification-baseline.txt` (frozen 2026-11-28: 29 folders) and new files in a pending folder each need a new row.
+- `CellPoolConservationTests.RandomisedRentRecycleFlush_ConservesEveryCell` is the first covered invariant
+  (`UIF-CONTROLS-COLLECTIONS-01`).
+
 ## [3.13.0] - 2026-11-26
 
 First-time tutorials and on-request hints. Opt in by assigning `UIFrameworkConfig.Tutorial`; without it
