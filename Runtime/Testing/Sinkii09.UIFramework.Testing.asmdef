@@ -1,0 +1,16 @@
+{
+    "name": "Sinkii09.UIFramework.Testing",
+    "rootNamespace": "Sinkii09.UIFramework.Testing",
+    "references": [],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": true
+}

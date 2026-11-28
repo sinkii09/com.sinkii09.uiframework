@@ -3,6 +3,7 @@
     "rootNamespace": "Sinkii09.UIFramework.Tests.Editor",
     "references": [
         "Sinkii09.UIFramework",
+        "Sinkii09.UIFramework.Testing",
         "Sinkii09.UIFramework.Editor.Tools",
         "UniTask",
         "R3.Unity",

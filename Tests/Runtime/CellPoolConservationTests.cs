@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using NUnit.Framework;
 using Sinkii09.UIFramework;
+using Sinkii09.UIFramework.Testing;
 using UnityEngine;
 
 namespace Sinkii09.UIFramework.Tests
@@ -17,7 +18,7 @@ namespace Sinkii09.UIFramework.Tests
         [TearDown]
         public void TearDown() => PoolTestSupport.DestroySpawned(_spawned);
 
-        [Test]
+        [Test, Invariant("UIF-CONTROLS-COLLECTIONS-01")]
         public void RandomisedRentRecycleFlush_ConservesEveryCell()
         {
             var pool = PoolTestSupport.NewPool(2, _spawned);

@@ -3,6 +3,7 @@
     "rootNamespace": "Sinkii09.UIFramework.Tests",
     "references": [
         "Sinkii09.UIFramework",
+        "Sinkii09.UIFramework.Testing",
         "UniTask",
         "R3.Unity",
         "VContainer",
