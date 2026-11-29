@@ -26,6 +26,10 @@ folder gains a file without a new `covered`/`none` row. Baseline of the old debt
 | UIF-CORE-CONFIG-00 | Core/Config | Invariants not listed yet (framework verification project) | example | pending |
 | UIF-CORE-DI-00 | Core/DI | Invariants not listed yet (framework verification project) | example | pending |
 | UIF-CORE-EVENTS-00 | Core/Events | Invariants not listed yet (framework verification project) | example | pending |
+| UIF-CORE-EVENTS-01 | Core/Events | NullSafeAreaProvider.SafeArea is the full-screen Rect(0, 0, Screen.width, Screen.height), never Rect.zero | example | covered |
+| UIF-CORE-EVENTS-02 | Core/Events | NullSafeAreaProvider.OnChanged gives every subscriber exactly one value (SafeArea), then completes without error | example | covered |
+| UIF-CORE-EVENTS-03 | Core/Events | SafeAreaProvider after Awake reports Screen.safeArea, and OnChanged replays that value once to each subscriber and stays open | example | covered |
+| UIF-CORE-EVENTS-04 | Core/Events | Destroying a SafeAreaProvider completes OnChanged for existing subscribers, without error or an extra value | example | covered |
 | UIF-CORE-INTERFACES-00 | Core/Interfaces | Invariants not listed yet (framework verification project) | example | pending |
 | UIF-CORE-LIFECYCLE-00 | Core/Lifecycle | Invariants not listed yet (framework verification project) | example | pending |
 | UIF-CORE-LIFECYCLE-STATES-00 | Core/Lifecycle/States | Invariants not listed yet (framework verification project) | example | pending |
