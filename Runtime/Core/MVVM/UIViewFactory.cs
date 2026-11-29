@@ -328,7 +328,17 @@ namespace Sinkii09.UIFramework
                 return instance;
             }
             catch (OperationCanceledException) { tcs.TrySetCanceled(); await CleanupAsync(); throw; }
-            catch (Exception ex) { tcs.TrySetException(ex); await CleanupAsync(); throw; }
+            catch (Exception ex)
+            {
+                tcs.TrySetException(ex);
+                // The creator gets `ex` via `throw;`, so it never reads tcs. With no joiner nobody
+                // would, and UniTask would publish `ex` again from the ExceptionHolder finalizer
+                // (a spurious "unobserved" error at a random later GC). Read it once here: the
+                // source allows any number of reads, so joiners still get the same instance.
+                MarkObserved(tcs);
+                await CleanupAsync();
+                throw;
+            }
             finally { _pending.Remove(viewType); }
 
             // Local: identical cleanup for both the cancellation and general-exception catches.
@@ -356,6 +366,14 @@ namespace Sinkii09.UIFramework
         // Delegates to UIViewKeys so the factory and UIViewRegistry cannot drift apart —
         // they derived this independently before.
         private static string GetKey(Type viewType) => UIViewKeys.For(viewType);
+
+        // Failure path only. GetResult marks the source's ExceptionHolder as read; the rethrow it
+        // causes is swallowed here because the creator already rethrows the original.
+        private static void MarkObserved(UniTaskCompletionSource<IUIView> source)
+        {
+            try { source.Task.GetAwaiter().GetResult(); }
+            catch { /* observed */ }
+        }
 
         private void ReparentToLayer(UIViewBase view)
         {

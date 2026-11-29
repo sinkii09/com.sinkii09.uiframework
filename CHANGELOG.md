@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Fixed
+- **MVVM:** a failed `UIViewFactory` create no longer leaves an unobserved UniTask exception behind. Before, when no
+  second caller had joined the in-flight create, UniTask reported the exception again from a GC finalizer (a spurious
+  "unobserved exception" error after every failed view load, and a random failing test in suites). The caller and any
+  joined callers still get the original exception instance (`UIF-CORE-MVVM-01`).
+
 ### Tests
 - `UIFormatUtilsTimeAndBadgeTests` locks down `FormatTime`, `FormatTimeLong` and `FormatBadgeCount` (`UIF-UTILITIES-01`..`03`).
 
