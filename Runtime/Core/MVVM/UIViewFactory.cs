@@ -372,7 +372,7 @@ namespace Sinkii09.UIFramework
         private static void MarkObserved(UniTaskCompletionSource<IUIView> source)
         {
             try { source.Task.GetAwaiter().GetResult(); }
-            catch { /* observed */ }
+            catch { /* only the faulted source can throw here; keep this try this narrow */ }
         }
 
         private void ReparentToLayer(UIViewBase view)
