@@ -30,6 +30,7 @@ folder gains a file without a new `covered`/`none` row. Baseline of the old debt
 | UIF-CORE-EVENTS-02 | Core/Events | NullSafeAreaProvider.OnChanged gives every subscriber exactly one value (SafeArea), then completes without error | example | covered |
 | UIF-CORE-EVENTS-03 | Core/Events | SafeAreaProvider after Awake reports Screen.safeArea, and OnChanged replays that value once to each subscriber and stays open | example | covered |
 | UIF-CORE-EVENTS-04 | Core/Events | Destroying a SafeAreaProvider completes OnChanged for existing subscribers, without error or an extra value | example | covered |
+| UIF-CORE-EVENTS-05 | Core/Events | A SafeAreaProvider re-measure (OnRectTransformDimensionsChange) with Screen.safeArea unchanged keeps SafeArea equal to it and emits nothing on OnChanged | example | covered |
 | UIF-CORE-INTERFACES-00 | Core/Interfaces | Invariants not listed yet (framework verification project) | example | pending |
 | UIF-CORE-LIFECYCLE-00 | Core/Lifecycle | Invariants not listed yet (framework verification project) | example | pending |
 | UIF-CORE-LIFECYCLE-STATES-00 | Core/Lifecycle/States | Invariants not listed yet (framework verification project) | example | pending |
