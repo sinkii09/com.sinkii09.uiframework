@@ -35,6 +35,8 @@ folder gains a file without a new `covered`/`none` row. Baseline of the old debt
 | UIF-CORE-NAVIGATION-00 | Core/Navigation | Invariants not listed yet (framework verification project) | example | pending |
 | UIF-CORE-NOTIFICATION-00 | Core/Notification | Invariants not listed yet (framework verification project) | example | pending |
 | UIF-CORE-PERSISTENCE-00 | Core/Persistence | Invariants not listed yet (framework verification project) | example | pending |
+| UIF-CORE-PERSISTENCE-01 | Core/Persistence | `AutoSaveScheduler.FlushAsync` while a write of a key is in flight waits for that write without throwing, and a following flush writes the state marked meanwhile | example | covered |
+| UIF-CORE-PERSISTENCE-02 | Core/Persistence | An in-flight autosave write that fails surfaces to the waiting `FlushAsync` and to Tick's logger, and leaves the key dirty so the retry lands | example | covered |
 | UIF-CORE-RENDERING-00 | Core/Rendering | Invariants not listed yet (framework verification project) | example | pending |
 | UIF-CORE-TOOLTIP-00 | Core/Tooltip | Invariants not listed yet (framework verification project) | example | pending |
 | UIF-JUICE-00 | Juice | Invariants not listed yet (framework verification project) | example | pending |

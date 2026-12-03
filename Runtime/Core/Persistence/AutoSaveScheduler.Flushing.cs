@@ -107,27 +107,44 @@ namespace Sinkii09.UIFramework
 
             source.ClearDirty();
             source.Saving = true;
-            source.InFlight = RunSaveAsync(source, data, ct).Preserve();
+            // A completion source, not .Preserve(): Tick's logger and FlushAsync may await the same
+            // write AT THE SAME TIME, and Preserve only memoizes the result once it exists; while the
+            // task is pending it forwards to a single-continuation source and the second awaiter
+            // throws "Already continuation registered". Published before the run starts, so a write
+            // that completes synchronously (WebGL inline, test fakes) completes an awaitable task.
+            var done = new UniTaskCompletionSource();
+            source.InFlight = done.Task;
+            RunSaveAsync(source, data, ct, done).Forget();
             return source.InFlight;
         }
 
-        private async UniTask RunSaveAsync(AutoSaveSource source, object data, CancellationToken ct)
+        // Catches everything, so the UniTaskVoid never reports; the failure travels through `done`.
+        private async UniTaskVoid RunSaveAsync(AutoSaveSource source, object data, CancellationToken ct,
+                                               UniTaskCompletionSource done)
         {
+            Exception failure = null;
             try
             {
                 await source.SaveAsync(_saves, data, ct);
             }
-            catch
+            catch (Exception ex)
             {
                 // Re-dirty rather than swallow. Without this a single transient write failure drops
                 // the change permanently, and the next save writes state that never included it.
                 source.Mark();
-                throw;
+                failure = ex;
             }
             finally
             {
                 source.Saving = false;
             }
+
+            // Completed only after Saving is cleared: awaiters may continue inline from here (the
+            // second flush of a "flush twice"), and must see a settled source.
+            if (failure == null)
+                done.TrySetResult();
+            else
+                done.TrySetException(failure);
         }
 
         private static async UniTaskVoid LogIfFailed(string key, UniTask save)

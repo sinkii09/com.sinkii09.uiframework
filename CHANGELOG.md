@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+### Fixed
+- `AutoSaveScheduler.FlushAsync` threw `InvalidOperationException` ("Already continuation registered") when it found a
+  write already in flight: Tick's failure logger and the flush both awaited a `.Preserve()`d task, which accepts one
+  awaiter while pending. The in-flight write is now a `UniTaskCompletionSource` task. A "mark dirty, flush twice"
+  checkpoint made during an autosave write now lands at once instead of one debounce later
+  (`UIF-CORE-PERSISTENCE-01`, `-02`).
+
 ### Tests
 - `UIFormatUtilsTimeAndBadgeTests` locks down `FormatTime`, `FormatTimeLong` and `FormatBadgeCount` (`UIF-UTILITIES-01`..`03`).
 

@@ -27,8 +27,8 @@ namespace Sinkii09.UIFramework
         internal bool Dirty { get; private set; }
         internal bool Saving { get; set; }
 
-        // Preserved so both Tick's failure logger and FlushAsync can await the same write. A bare
-        // UniTask is single-consumption and awaiting it twice is undefined behaviour.
+        // The task of a UniTaskCompletionSource, so Tick's failure logger and FlushAsync can await
+        // the same write concurrently (see AutoSaveScheduler.BeginSave for why not .Preserve()).
         internal UniTask InFlight { get; set; } = UniTask.CompletedTask;
 
         private float _sinceLastMark;
