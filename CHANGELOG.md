@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [3.14.1] - 2026-12-03
+
+Autosave checkpoint fix.
+
 ### Fixed
 - `AutoSaveScheduler.FlushAsync` threw `InvalidOperationException` ("Already continuation registered") when it found a
   write already in flight: Tick's failure logger and the flush both awaited a `.Preserve()`d task, which accepts one
