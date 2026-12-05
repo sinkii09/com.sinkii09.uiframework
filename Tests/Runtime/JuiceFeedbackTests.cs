@@ -43,13 +43,21 @@ namespace Sinkii09.UIFramework.Tests
 
         private static PointerEventData Pointer(int id) => new PointerEventData(null) { pointerId = id };
 
+        // Wait for the squash's first visible step instead of a fixed realtime delay. A fixed delay
+        // can run out inside one long frame (batch mode, a fixture's first frame) before DOTween has
+        // updated the new tween even once, so the scale is still exactly the authored one (issue #8).
+        // Exact Equals on purpose: any step off the authored scale counts as "moved".
+        private static UniTask WaitForSquashToMove(PressScaleFeedback press) =>
+            WaitUntil(() => !press.transform.localScale.Equals(Authored));
+
         [UnityTest]
         public IEnumerator Press_DisabledMidSquash_RestoresAuthoredScale() => UniTask.ToCoroutine(async () =>
         {
             var press = CreatePress();
             press.OnPointerDown(Pointer(0));
-            await WaitRealtime(0.03f);
+            await WaitForSquashToMove(press);
             Assert.AreNotEqual(Authored, press.transform.localScale, "precondition: squash in flight");
+            Assert.IsTrue(press.IsAnimating, "precondition: squash in flight");
 
             press.gameObject.SetActive(false);
 
@@ -62,7 +70,8 @@ namespace Sinkii09.UIFramework.Tests
         {
             var press = CreatePress();
             press.OnPointerDown(Pointer(0));
-            await WaitRealtime(0.03f);
+            await WaitForSquashToMove(press);
+            Assert.IsTrue(press.IsAnimating, "precondition: squash in flight");
             press.OnPointerUp(Pointer(0));
 
             await WaitUntil(() => !press.IsAnimating);
