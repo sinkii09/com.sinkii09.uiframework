@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [3.14.2] - 2026-12-05
+
+View factory failure fixes.
+
 ### Fixed
 - `UIViewFactory`: a failed view create no longer logs a spurious unobserved `[Exception]` later. The pending source's
   fault was read only by callers that joined the create, so with no joiner UniTask's GC finalizer reported it and
