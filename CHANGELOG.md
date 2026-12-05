@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+## [3.14.3] - 2026-12-05
+
+Test-only release.
+
+### Tests
+- `JuiceFeedbackTests`: the mid-squash, timeScale-0 and punch/flash tests waited a fixed realtime delay that could end
+  inside one long batch-mode frame, before DOTween stepped the new tween, so
+  `Press_DisabledMidSquash_RestoresAuthoredScale` failed its precondition on every batch run. They now wait until the
+  value moves (3 s timeout, fails on timeout) and assert the tween is still running (#8).
+
 ## [3.14.2] - 2026-12-05
 
 View factory failure fixes.
