@@ -278,11 +278,14 @@ namespace Sinkii09.UIFramework
             _pending[viewType] = (vmType, tcs);
 
             bool isNew = !(_cache.TryGetValue(viewType, out var instance) && instance != null);
-            if (!isNew) instance.FactoryReset();
 
             IObjectResolver scope = null;
             try
             {
+                // Inside the try: a reset that throws must still fail the pending source and clear _pending (finally),
+                // or every later create of this view type would join a source that never completes.
+                if (!isNew) instance.FactoryReset();
+
                 if (isNew)
                 {
                     // LoadAsync can throw/cancel before 'instance' is assigned — CleanupAsync's

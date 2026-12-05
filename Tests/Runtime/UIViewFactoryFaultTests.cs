@@ -10,7 +10,8 @@ using UnityEngine.TestTools;
 
 namespace Sinkii09.UIFramework.Tests
 {
-    // UIViewFactory failure paths: who gets a failed create's exception, and that UniTask never reports it as unobserved.
+    // UIViewFactory failure paths: who gets a failed create's exception, that UniTask never reports it as unobserved,
+    // and that a failure never strands the in-flight entry for later creates.
     public sealed class UIViewFactoryFaultTests
     {
         private GameObjectTracker _gos;
@@ -89,6 +90,23 @@ namespace Sinkii09.UIFramework.Tests
             var error = await CatchAsync(_factory.CreateAsync(typeof(ThrowingBindView), typeof(TestViewModel), nameof(ThrowingBindView)));
 
             Assert.AreEqual(ThrowingBindView.Message, error.Message, "a cleanup failure must not replace the create's own error");
+        });
+
+        [UnityTest]
+        [Invariant("UIF-CORE-MVVM-02")]
+        public IEnumerator FactoryResetThrows_LaterCreateRuns() => UniTask.ToCoroutine(async () =>
+        {
+            _loader.RegisterPrefab<ThrowingCleanupView>(nameof(ThrowingCleanupView));
+            var view = (ThrowingCleanupView)await _factory.CreateAsync(typeof(ThrowingCleanupView), typeof(TestViewModel), nameof(ThrowingCleanupView));
+            view.ThrowOnNextCleanup = true;
+
+            var error = await CatchAsync(_factory.CreateAsync(typeof(ThrowingCleanupView), typeof(TestViewModel), nameof(ThrowingCleanupView)));
+            Assert.AreEqual(ThrowingCleanupView.Message, error.Message);
+
+            var again = _factory.CreateAsync(typeof(ThrowingCleanupView), typeof(TestViewModel), nameof(ThrowingCleanupView));
+            await UniTask.DelayFrame(5);
+            Assert.AreEqual(UniTaskStatus.Succeeded, again.Status, "a failed reset must not leave the view type in flight forever");
+            Assert.AreSame(view, await again, "the cached instance is reused once the reset succeeds");
         });
 
         private void RecordUnobserved(Exception reported)

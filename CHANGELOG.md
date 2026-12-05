@@ -10,6 +10,8 @@
 - `UIViewFactory`: a cleanup failure after a failed create (view scope `Dispose`, loader `UnloadAsync`) no longer
   replaces the create's own exception; it is logged with `Debug.LogException` and the original is rethrown
   (`UIF-CORE-MVVM-01`).
+- `UIViewFactory`: a cached view whose reset (`Cleanup`) threw left its type in flight forever, so every later create
+  of that view hung. The reset now runs inside the create's `try` (`UIF-CORE-MVVM-02`).
 
 ## [3.14.1] - 2026-12-03
 
