@@ -43,13 +43,28 @@ namespace Sinkii09.UIFramework.Tests
 
         private static PointerEventData Pointer(int id) => new PointerEventData(null) { pointerId = id };
 
+        // Wait for a tween's first visible step instead of a fixed realtime delay (issue #8). A fixed
+        // delay can run out inside one long frame (batch mode, a fixture's first frame): UniTask
+        // resumes in the Update player loop BEFORE DOTween's own MonoBehaviour Update, so the new
+        // tween has not stepped once and the value is still exactly the authored one.
+        // Exact Equals on purpose: any step off the authored value counts as "moved".
+        private static UniTask WaitForScaleToMove(Component c) =>
+            WaitUntil(() => !c.transform.localScale.Equals(Authored));
+
+        // Mid-squash tests need the squash still running when they act. The default 0.08 s squash can
+        // finish in one long frame, so stretch it to keep a wide timing margin.
+        private static void UseSlowSquash(PressScaleFeedback press) =>
+            JsonUtility.FromJsonOverwrite("{\"_pressDuration\":1.0}", press);
+
         [UnityTest]
         public IEnumerator Press_DisabledMidSquash_RestoresAuthoredScale() => UniTask.ToCoroutine(async () =>
         {
             var press = CreatePress();
+            UseSlowSquash(press);
             press.OnPointerDown(Pointer(0));
-            await WaitRealtime(0.03f);
+            await WaitForScaleToMove(press);
             Assert.AreNotEqual(Authored, press.transform.localScale, "precondition: squash in flight");
+            Assert.IsTrue(press.IsAnimating, "precondition: squash tween still running");
 
             press.gameObject.SetActive(false);
 
@@ -61,8 +76,10 @@ namespace Sinkii09.UIFramework.Tests
         public IEnumerator Press_ReleasedMidSquash_SettlesAtAuthoredScale() => UniTask.ToCoroutine(async () =>
         {
             var press = CreatePress();
+            UseSlowSquash(press);
             press.OnPointerDown(Pointer(0));
-            await WaitRealtime(0.03f);
+            await WaitForScaleToMove(press);
+            Assert.IsTrue(press.IsAnimating, "precondition: squash tween still running");
             press.OnPointerUp(Pointer(0));
 
             await WaitUntil(() => !press.IsAnimating);
@@ -110,9 +127,9 @@ namespace Sinkii09.UIFramework.Tests
             Time.timeScale = 0f;
 
             press.OnPointerDown(Pointer(0));
-            await WaitRealtime(0.04f);
 
-            // A scaled-time tween would still sit exactly at the authored scale here.
+            // A scaled-time tween would never move at timeScale 0, so this wait would time out and fail.
+            await WaitForScaleToMove(press);
             Assert.Less(press.transform.localScale.x, Authored.x);
         });
 
@@ -133,7 +150,7 @@ namespace Sinkii09.UIFramework.Tests
         {
             var punch = CreatePunch(out var image);
             punch.PunchScale();
-            await WaitRealtime(0.05f);
+            await WaitForScaleToMove(punch);
             Assert.AreNotEqual(Authored, punch.transform.localScale, "precondition: punch in flight");
 
             punch.Flash(Color.red);
@@ -150,7 +167,7 @@ namespace Sinkii09.UIFramework.Tests
         {
             var punch = CreatePunch(out var image);
             punch.Flash(Color.red);
-            await WaitRealtime(0.03f);
+            await WaitUntil(() => !image.color.Equals(Color.white));
             Assert.AreNotEqual(Color.white, image.color, "precondition: first flash in flight");
 
             punch.Flash(Color.red); // must not capture the blended mid-flash colour as the new base
