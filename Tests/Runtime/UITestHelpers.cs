@@ -57,6 +57,10 @@ namespace Sinkii09.UIFramework.Tests
         internal int LoadDelayFrames { get; set; }
         // Set to make the next LoadAsync throw this exact exception.
         internal Exception LoadError { get; set; }
+        // Set to make UnloadAsync throw this exact exception (a failing cleanup).
+        internal Exception UnloadError { get; set; }
+        // While set, UnloadAsync waits on it: holds a failed create inside its cleanup.
+        internal UniTaskCompletionSource UnloadGate { get; set; }
 
         internal FakeUILoader(GameObjectTracker tracker) => _tracker = tracker;
 
@@ -83,10 +87,11 @@ namespace Sinkii09.UIFramework.Tests
             return (T)(object)component;
         }
 
-        public UniTask UnloadAsync(string key, CancellationToken ct = default)
+        public async UniTask UnloadAsync(string key, CancellationToken ct = default)
         {
             Increment(_unloadCounts, key);
-            return UniTask.CompletedTask;
+            if (UnloadGate != null) await UnloadGate.Task;
+            if (UnloadError != null) throw UnloadError;
         }
 
         private static void Increment(Dictionary<string, int> counts, string key)

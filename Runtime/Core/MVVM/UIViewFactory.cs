@@ -328,16 +328,44 @@ namespace Sinkii09.UIFramework
                 return instance;
             }
             catch (OperationCanceledException) { tcs.TrySetCanceled(); await CleanupAsync(); throw; }
-            catch (Exception ex) { tcs.TrySetException(ex); await CleanupAsync(); throw; }
+            catch (Exception ex)
+            {
+                if (tcs.TrySetException(ex)) MarkFaultObserved(tcs.Task, ex);
+                await CleanupAsync();
+                throw;
+            }
             finally { _pending.Remove(viewType); }
 
             // Local: identical cleanup for both the cancellation and general-exception catches.
             // On cache-miss failure: destroy the newly created GO and clear the cache entry.
             // On cache-hit failure: leave the GO in its FactoryReset() state so the next attempt
             // can retry with a fresh scope.
+            // Runs while the create's own exception is in flight, so it never throws: a cleanup failure is logged and
+            // the original exception still reaches the caller.
+            // Each step logs its own failure, so one cannot hide the other or skip the release.
             async UniTask CleanupAsync()
             {
-                scope?.Dispose();
+                try
+                {
+                    scope?.Dispose();
+                }
+                catch (Exception disposeError)
+                {
+                    UnityEngine.Debug.LogException(disposeError);
+                }
+
+                try
+                {
+                    await ReleaseNewInstanceAsync();
+                }
+                catch (Exception releaseError)
+                {
+                    UnityEngine.Debug.LogException(releaseError);
+                }
+            }
+
+            async UniTask ReleaseNewInstanceAsync()
+            {
                 if (isNew && instance != null)
                 {
                     // All three dictionaries, matching SweepAsync. Removing only from _cache
@@ -350,6 +378,22 @@ namespace Sinkii09.UIFramework
                     UnityEngine.Object.Destroy(instance.gameObject);
                     await _loader.UnloadAsync(key, CancellationToken.None);
                 }
+            }
+        }
+
+        // UniTask reports a faulted source that nobody read as unobserved, from its GC finalizer: a spurious
+        // [Exception] log, and a random failure in whichever test runs then. Only callers that joined the create read
+        // the pending source, so read it once here. A faulted source can be read any number of times, so joiners still
+        // get the same exception, and the creating caller rethrows it itself.
+        private static void MarkFaultObserved(UniTask<IUIView> source, Exception fault)
+        {
+            try
+            {
+                source.GetAwaiter().GetResult();
+            }
+            catch (Exception read)
+            {
+                if (!ReferenceEquals(read, fault)) throw;
             }
         }
 

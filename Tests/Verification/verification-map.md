@@ -32,6 +32,7 @@ folder gains a file without a new `covered`/`none` row. Baseline of the old debt
 | UIF-CORE-LOADING-00 | Core/Loading | Invariants not listed yet (framework verification project) | example | pending |
 | UIF-CORE-MOBILE-00 | Core/Mobile | Invariants not listed yet (framework verification project) | example | pending |
 | UIF-CORE-MVVM-00 | Core/MVVM | Invariants not listed yet (framework verification project) | example | pending |
+| UIF-CORE-MVVM-01 | Core/MVVM | A failed view create rethrows its original exception to the creating caller and to every caller that joined it (a failing cleanup is logged, never swapped in), and UniTask never reports it as unobserved | example | covered |
 | UIF-CORE-NAVIGATION-00 | Core/Navigation | Invariants not listed yet (framework verification project) | example | pending |
 | UIF-CORE-NOTIFICATION-00 | Core/Notification | Invariants not listed yet (framework verification project) | example | pending |
 | UIF-CORE-PERSISTENCE-00 | Core/Persistence | Invariants not listed yet (framework verification project) | example | pending |

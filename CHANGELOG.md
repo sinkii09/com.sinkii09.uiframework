@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+### Fixed
+- `UIViewFactory`: a failed view create no longer logs a spurious unobserved `[Exception]` later. The pending source's
+  fault was read only by callers that joined the create, so with no joiner UniTask's GC finalizer reported it and
+  failed whichever Unity test was running then. The factory now reads it once; joiners still get the original
+  exception (`UIF-CORE-MVVM-01`).
+- `UIViewFactory`: a cleanup failure after a failed create (view scope `Dispose`, loader `UnloadAsync`) no longer
+  replaces the create's own exception; it is logged with `Debug.LogException` and the original is rethrown
+  (`UIF-CORE-MVVM-01`).
+
 ## [3.14.1] - 2026-12-03
 
 Autosave checkpoint fix.
