@@ -33,16 +33,25 @@ namespace Sinkii09.UIFramework
                 var loads = new UniTask<bool>[keys.Length];
                 for (int i = 0; i < keys.Length; i++) loads[i] = _banks.LoadAsync(keys[i], _lifetime.Token);
 
-                var timeout = UniTask.Delay(TimeSpan.FromSeconds(_config.ReadyTimeoutSeconds), ignoreTimeScale: true,
-                                            cancellationToken: _lifetime.Token);
-                var (loaded, results) = await UniTask.WhenAny(UniTask.WhenAll(loads), timeout);
+                var all = UniTask.WhenAll(loads).Preserve();
 
-                if (!loaded)
+                // Frame time, each frame capped: a realtime delay would expire inside a cold Editor boot whose
+                // first frames take seconds each, one frame before the bank lands (#10).
+                var clock = new ReadyTimeoutClock(_config.ReadyTimeoutSeconds, _config.MaxTickDeltaSeconds);
+                var token = _lifetime.Token;
+                while (!all.Status.IsCompleted())
                 {
-                    Debug.LogError($"[Audio] Resident banks still loading after {_config.ReadyTimeoutSeconds} s; " +
-                                   "continuing without them. Sounds in them stay missing until they land.");
-                    return;
+                    await UniTask.Yield(PlayerLoopTiming.Update, token);
+                    if (all.Status.IsCompleted()) break;
+                    if (clock.Advance(Time.unscaledDeltaTime))
+                    {
+                        Debug.LogError($"[Audio] Resident banks still loading after {_config.ReadyTimeoutSeconds} s " +
+                                       "of frame time; continuing without them. Sounds in them stay missing until they land.");
+                        return;
+                    }
                 }
+
+                var results = await all;
                 for (int i = 0; i < results.Length; i++)
                     if (!results[i]) Debug.LogError($"[Audio] Resident bank '{keys[i]}' did not load; its sounds are missing.");
             }
