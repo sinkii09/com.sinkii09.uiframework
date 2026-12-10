@@ -18,10 +18,12 @@ namespace Sinkii09.UIFramework
         [Tooltip("Default button, toggle and popup sounds. Its events must live in a resident bank.")]
         public UISoundTheme Theme;
 
-        [Tooltip("Largest step the engine advances per frame, so a resume after a long pause never jumps fades or envelopes.")]
+        [Tooltip("Largest step the engine advances per frame, so a resume after a long pause never jumps fades or envelopes. " +
+                 "Also the most one frame adds toward ReadyTimeoutSeconds.")]
         [Min(0.001f)] public float MaxTickDeltaSeconds = 0.1f;
 
-        [Tooltip("ReadyAsync completes after this many seconds even if resident banks are still loading.")]
+        [Tooltip("ReadyAsync completes after this many seconds of frame time even if resident banks are still loading. " +
+                 "Each frame counts at most MaxTickDeltaSeconds, so a stalled main thread (cold Editor boot) does not trip it.")]
         [Min(0f)] public float ReadyTimeoutSeconds = 5f;
 
         public int PoolSizeFor(RuntimePlatform platform)

@@ -13,8 +13,10 @@ folder gains a file without a new `covered`/`none` row. Baseline of the old debt
 |---|---|---|---|---|
 | UIF-ROOT-00 | (root) | Assembly attributes only, no behaviour | static | none: AssemblyInfo.cs holds InternalsVisibleTo attributes only |
 | UIF-AUDIO-00 | Audio | Invariants not listed yet (framework verification project) | example | pending |
+| UIF-AUDIO-01 | Audio | The resident-bank ready timeout counts capped frame time: a bank that lands after frames whose realtime exceeds the timeout is not reported as timed out; a bank that never lands still releases `ReadyAsync` with the error, and registers when it lands late | example | covered |
 | UIF-AUDIO-DATA-00 | Audio/Data | Invariants not listed yet (framework verification project) | example | pending |
 | UIF-AUDIO-ENGINE-00 | Audio/Engine | Invariants not listed yet (framework verification project) | example | pending |
+| UIF-AUDIO-ENGINE-01 | Audio/Engine | `ReadyTimeoutClock` over any frame deltas is expired iff the sum of each delta clamped to [0, cap] reaches the timeout, never before timeout / cap frames, and stays expired | property | covered |
 | UIF-AUDIO-UI-00 | Audio/UI | Invariants not listed yet (framework verification project) | example | pending |
 | UIF-AUDIO-UNITY-00 | Audio/Unity | Invariants not listed yet (framework verification project) | example | pending |
 | UIF-CONTROLS-COLLECTIONS-00 | Controls/Collections | Invariants not listed yet (framework verification project) | example | pending |
