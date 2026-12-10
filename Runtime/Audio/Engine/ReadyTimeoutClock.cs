@@ -2,7 +2,7 @@ namespace Sinkii09.UIFramework
 {
     // Counts frame time toward the resident-bank ready timeout, each frame's share capped. A stalled main thread
     // (a cold Editor boot can run ~3 s per frame) then adds at most one cap per frame, so the timeout measures
-    // "the load is taking too long", not "the frames were slow". Expiry needs at least timeout / cap frames.
+    // "the load is taking too long", not "the frames were slow". Expiry needs at least timeout / cap Advance calls.
     internal sealed class ReadyTimeoutClock
     {
         private const float MinStepSeconds = 0.001f;

@@ -6,9 +6,10 @@
 - `AudioService`: the resident-bank ready timeout no longer fires during a cold Editor boot whose first frames take
   seconds each, when the bank lands a frame later (#10). `AudioConfig.ReadyTimeoutSeconds` now counts frame time with
   each frame's share capped at `MaxTickDeltaSeconds`, instead of realtime. A bank that never lands still releases
-  `ReadyAsync` with the same error (its text now says "s of frame time"), and a late bank still registers. Below
-  `1 / MaxTickDeltaSeconds` fps (10 fps by default) the hold stretches past the configured seconds; it is bounded at
-  `ReadyTimeoutSeconds / MaxTickDeltaSeconds` frames.
+  `ReadyAsync` with the error, and a late bank still registers. The hold now lasts the configured seconds or
+  `ReadyTimeoutSeconds / MaxTickDeltaSeconds` frames, whichever is longer (at the defaults, 5 s or 50 frames, so it
+  stretches only below 10 fps). The error text changed from "after 5 s; continuing" to "after 5 s of frame time;
+  continuing"; a `LogAssert` matching the old text must be updated.
 
 ## [3.14.3] - 2026-12-05
 

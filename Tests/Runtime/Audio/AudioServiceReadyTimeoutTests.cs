@@ -98,8 +98,10 @@ namespace Sinkii09.UIFramework.Tests
             Assert.AreEqual(UniTaskStatus.Succeeded, ready.Status, "ReadyAsync is released by the timeout.");
 
             loader.Release();
-            yield return null;
-            yield return null;
+            var bank = _service.LoadBankAsync("ui"); // joins the resident load: completes once that bank is in
+            deadline = Time.realtimeSinceStartup + 10f;
+            while (bank.Status == UniTaskStatus.Pending && Time.realtimeSinceStartup < deadline) yield return null;
+            Assert.AreEqual(UniTaskStatus.Succeeded, bank.Status, "The late resident load completed.");
             Assert.IsTrue(_service.Play(click.Id).IsValid, "A late resident bank still registers.");
         }
     }
