@@ -12,6 +12,11 @@ folder gains a file without a new `covered`/`none` row. Baseline of the old debt
 | ID | Module | Invariant | Kind | Status |
 |---|---|---|---|---|
 | UIF-ROOT-00 | (root) | Assembly attributes only, no behaviour | static | none: AssemblyInfo.cs holds InternalsVisibleTo attributes only |
+| UIF-ACHIEVEMENTS-01 | Achievements | A stored tier never goes down, for any values and any later thresholds; ids without a definition stay as they were | property | covered |
+| UIF-ACHIEVEMENTS-02 | Achievements | Through any sequence of calls, thresholds raised, lowered, appended or removed in between, each (id, tier) is returned at most once | stateful | covered |
+| UIF-ACHIEVEMENTS-03 | Achievements | A jump over several tiers returns each one, ascending per id, in definition order | property | covered |
+| UIF-ACHIEVEMENTS-04 | Achievements | A failing call (throwing value source, null or duplicate definition) changes nothing | example | covered |
+| UIF-ACHIEVEMENTS-05 | Achievements | `TierFor(v) >= t` exactly when `v >= ThresholdOf(t)` | property | covered |
 | UIF-AUDIO-00 | Audio | Invariants not listed yet (framework verification project) | example | pending |
 | UIF-AUDIO-DATA-00 | Audio/Data | Invariants not listed yet (framework verification project) | example | pending |
 | UIF-AUDIO-ENGINE-00 | Audio/Engine | Invariants not listed yet (framework verification project) | example | pending |

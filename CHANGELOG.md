@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Added
+- Achievements core (`Runtime/Achievements/`): `AchievementDefinition` (an id and rising thresholds, one per tier) and
+  `AchievementEvaluator.Evaluate`, which raises the game's saved tiers and returns the newly reached ones. Plain C#: the
+  game owns the numbers, the save and the UI (`UIF-ACHIEVEMENTS-01`..`-05`).
+
 ## [3.14.3] - 2026-12-05
 
 Test-only release.
