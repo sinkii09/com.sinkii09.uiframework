@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [3.15.0] - 2026-12-25
+
 ### Added
 - Achievements core (`Runtime/Achievements/`): `AchievementDefinition` (an id and rising thresholds, one per tier) and
   `AchievementEvaluator.Evaluate`, which raises the game's saved tiers and returns the newly reached ones. Plain C#: the
